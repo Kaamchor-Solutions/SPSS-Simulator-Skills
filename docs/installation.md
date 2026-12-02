@@ -49,6 +49,8 @@ On some systems the command is `python3` instead of `python`.
 
 ## 2. Install the skill in a harness
 
+The simplest route is the release zip, `spss-simulator.zip`: it holds a folder named `spss-simulator` with only the skill files, ready to unzip into any folder below. Claude Code users can also install it from the Kaamchor plugin marketplace. Both are described under [Install in the README](../README.md#install). The clone commands below remain useful if you also want the tests and the full repository.
+
 Claude Code, OpenCode, Kilo Code, Codex CLI and Gemini CLI all follow the Agent Skills layout: a folder named after the skill, with `SKILL.md` inside, plus optional `scripts/` and `references/` folders. This repository already has that shape. `SKILL.md` has `name: spss-simulator`, so the folder must be named `spss-simulator` (OpenCode requires the folder name to match the `name` field).
 
 Two rules apply everywhere:

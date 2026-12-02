@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Add a skill-only release zip (`scripts/build_archive.py`, `skill-manifest.txt`) and a release workflow that attaches it on tag; one Install section (zip, Claude Code marketplace, folder table) replaces cloning the repository into the skills folder.
 - Add on-demand protocols and routing for all existing/new procedures.
 - Fix t-test typed-label diagnostics and paired SPSS syntax sign; document Type 7 quartiles.
 - Preserve default singleton dropping for compatibility; add explicit retain/error policy.
