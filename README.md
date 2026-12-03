@@ -16,14 +16,15 @@ The project combines an LLM skill (`SKILL.md`) with an optional Python helper fo
 
 - [What it supports](#what-it-supports)
 - [Quick start: run the Python helper](#quick-start-run-the-python-helper)
-- [Use as an LLM skill](#use-as-an-llm-skill)
-- [Install in a coding harness](#install-in-a-coding-harness)
+- [Install](#install)
 - [Repository layout](#repository-layout)
 - [Statistical and product boundaries](#statistical-and-product-boundaries)
 - [Privacy and security](#privacy-and-security)
 - [Contributing](#contributing)
 - [Citing this project](#citing-this-project)
 - [License and trademark](#license-and-trademark)
+- [More Kaamchor skills](#more-kaamchor-skills)
+- [Who builds this](#who-builds-this)
 
 ## What it supports
 
@@ -87,18 +88,31 @@ python -m pip install pytest
 python -m pytest -v
 ```
 
-## Use as an LLM skill
+## Install
 
-1. Upload `SKILL.md` to a platform that supports user-provided skills/instructions, with the protocols/, references/ and scripts/ folders, or load the complete repository through the platform's skill installer. A standalone SKILL.md cannot read missing protocol files.
-2. Provide the relevant procedure guide in [`references/procedure-guide.md`](references/procedure-guide.md) when the platform does not load linked files automatically.
-3. Upload a data file only through the platform’s supported, authorized file workflow. If the platform cannot run code, ask the assistant to generate runnable syntax or code instead of claiming analysis was executed.
-4. Confirm variable labels, missing-value codes, group definitions, data design, and any transformations before relying on results.
+Pick one route. Each one installs only the skill's own files (no tests, no CI), in a folder named `spss-simulator`.
 
-The precise import steps differ by platform. This repository does not promise compatibility with every vendor’s “skill” format. For coding harnesses that load skill folders, see the next section.
+### Option 1: download the release zip
 
-## Install in a coding harness
+Each [release](https://github.com/Kaamchor-Solutions/SPSS-Simulator-Skills/releases) has `spss-simulator.zip`. It holds one folder, `spss-simulator/`, with `SKILL.md`, `protocols/`, `references/`, `scripts/`, `templates/` and the fabricated `examples/`. Unzip it into your agent's skills folder from the table below, or upload it where your assistant accepts a skill zip.
 
-Coding harnesses that follow the Agent Skills layout (a folder named `spss-simulator` containing `SKILL.md`, `scripts/` and `references/`) can load this repository directly. Clone it straight into the harness’s skills folder and keep the whole folder together:
+```sh
+# Claude Code, personal scope
+unzip spss-simulator.zip -d ~/.claude/skills/
+```
+
+To build the same zip from a checkout: `python scripts/build_archive.py` (it writes `dist/spss-simulator.zip`).
+
+### Option 2: Claude Code plugin marketplace
+
+```text
+/plugin marketplace add Kaamchor-Solutions/agent-skills
+/plugin install spss-simulator@kaamchor
+```
+
+The marketplace lives in [Kaamchor-Solutions/agent-skills](https://github.com/Kaamchor-Solutions/agent-skills), the index of every Kaamchor skill. It becomes available when that repository is public.
+
+### Where the folder goes
 
 | Harness | Personal folder | Project folder |
 | --- | --- | --- |
@@ -108,22 +122,29 @@ Coding harnesses that follow the Agent Skills layout (a folder named `spss-simul
 | Codex CLI | `~/.agents/skills/spss-simulator/` | `.agents/skills/spss-simulator/` |
 | Gemini CLI | `~/.gemini/skills/spss-simulator/` or `~/.agents/skills/spss-simulator/` | `.gemini/skills/spss-simulator/` |
 
-Example (Claude Code, personal scope):
+Then start the harness and type `/spss-simulator` (Claude Code) or ask for "the spss-simulator skill" by name.
 
-```bash
-git clone https://github.com/Kaamchor-Solutions/SPSS-Simulator-Skills.git ~/.claude/skills/spss-simulator
+The skill alone cannot compute results. Install the Python helper's requirements in the environment your agent runs, from inside the skill folder:
+
+```sh
+python -m pip install -r ~/.claude/skills/spss-simulator/scripts/requirements.txt
 ```
 
-Then start the harness and type `/spss-simulator` (Claude Code) or ask for “the spss-simulator skill” by name. Install the Python helper requirements too, since the skill alone cannot compute results.
+### Chat apps without skills
 
-Step-by-step instructions for each harness, rules-file fallbacks (`AGENTS.md`), a generic recipe for any other harness or LLM, and troubleshooting are in [`docs/installation.md`](docs/installation.md).
+Upload `SKILL.md` with the `protocols/`, `references/` and `scripts/` folders where your platform accepts instructions and files, or provide the relevant part of [`references/procedure-guide.md`](references/procedure-guide.md) when the platform does not load linked files. A standalone `SKILL.md` cannot read missing protocol files.
+
+- Upload a data file only through the platform's supported, authorized file workflow. If the platform cannot run code, ask the assistant to generate runnable syntax or code instead of claiming analysis was executed.
+- Confirm variable labels, missing-value codes, group definitions, data design, and any transformations before relying on results.
+
+The precise import steps differ by platform. This repository does not promise compatibility with every vendor's "skill" format. Step-by-step instructions for each harness, rules-file fallbacks (`AGENTS.md`), a generic recipe for any other harness or LLM, and troubleshooting are in [`docs/installation.md`](docs/installation.md).
 
 ## Repository layout
 
 ```text
 .
 ├── SKILL.md                      # LLM skill instructions (upload or paste into an AI platform)
-├── scripts/                      # analyze.py, spss_format.py, spss_plots.py, spss_report.py
+├── scripts/                      # analyze.py, spss_format.py, spss_plots.py, spss_report.py, build_archive.py
 │   ├── analyze.py                # Deterministic Python companion (JSON in → JSON out)
 │   └── requirements.txt
 ├── docs/                         # Installation; getting started; methods and limitations
@@ -139,7 +160,8 @@ Step-by-step instructions for each harness, rules-file fallbacks (`AGENTS.md`), 
 ├── CONTRIBUTING.md
 ├── LICENSE
 ├── README.md
-└── SECURITY.md
+├── SECURITY.md
+└── skill-manifest.txt            # Files that go into the release zip
 ```
 
 ## Statistical and product boundaries
@@ -175,3 +197,17 @@ Audit counts are overlapping reason/variable incidences, not a disjoint partitio
 ## Validation scope
 
 Local library and edge-case tests are included. Published UCLA SPSS Duncan data verify only classical one-way ANOVA SS/df/F within printed rounding; no licensed SPSS was run. All other procedures, including new advanced models, are not SPSS-parity-verified. Read [protocols/validation-and-parity.md](protocols/validation-and-parity.md) and [tests/fixtures/parity.json](tests/fixtures/parity.json).
+
+## More Kaamchor skills
+
+[Kaamchor-Solutions/agent-skills](https://github.com/Kaamchor-Solutions/agent-skills) is the index of every Kaamchor skill: smaller skills for meeting notes, briefs, workflows and presentations, plus the [Power BI-Style Analysis Helper](https://github.com/Kaamchor-Solutions/PowerBI-Simulator-Skills) and [System Design Coach](https://github.com/Kaamchor-Solutions/System-Design-Coach).
+
+## Who builds this
+
+Built by [Kaamchor](https://bekaamchor.com/?utm_source=github&utm_medium=readme&utm_campaign=SPSS-Simulator-Skills),
+a small team that connects the tools a business already uses to AI, with a person keeping the
+final say. If this looks like a problem you have,
+[book a free 30-minute call](https://bekaamchor.com/contact?utm_source=github&utm_medium=readme&utm_campaign=SPSS-Simulator-Skills)
+or write to [hello@bekaamchor.com](mailto:hello@bekaamchor.com).
+More: [demos](https://github.com/Kaamchor-Solutions/demos) ·
+[all Kaamchor repos](https://github.com/Kaamchor-Solutions).

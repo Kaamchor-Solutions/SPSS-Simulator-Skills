@@ -1,0 +1,31 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: python -m pip install -r scripts/requirements.txt pytest
+      - name: Run tests
+        run: python -m pytest -q
+      - name: Build the skill zip
+        run: python scripts/build_archive.py --output dist/spss-simulator.zip --verify-reproducible
+      - name: Publish the release with the zip attached
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" dist/spss-simulator.zip \
+            --title "$GITHUB_REF_NAME" \
+            --notes "spss-simulator.zip holds one folder, spss-simulator/, with only the skill's files (no tests or CI). Unzip it into your agent's skills folder; see Install in the README." \
+            --verify-tag
